@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FAF7F2">
+  <title>Lista de Presentes do Thiago</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@450;560;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --fundo: #FAF7F2;
+      --card: #FFFFFF;
+      --linha: #EAE2D7;
+      --tinta: #2C221E;
+      --mudo: #6F6158;
+      --ambar: #B86B35;
+      --ambar-fundo: #F6E7D8;
+      --ok: #1F7A4D;
+      --ok-fundo: #E5F3EB;
+      --estouro: #9C2F2F;
+      --estouro-fundo: #F8E6E4;
+      --sombra: 0 10px 28px rgba(44, 34, 30, 0.05);
+      --raio: 18px;
+      --largura: 680px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-padding-bottom: 8rem; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--fundo);
+      color: var(--tinta);
+      font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+      font-weight: 450;
+      line-height: 1.45;
+    }
+
+    .pagina {
+      width: min(var(--largura), 100%);
+      margin: 0 auto;
+      padding: 28px 18px calc(132px + env(safe-area-inset-bottom));
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: clamp(1.75rem, 6.4vw, 2.45rem);
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 1.12;
+    }
+
+    header h1 span { white-space: nowrap; }
+
+    header p {
+      margin: 12px 0 0;
+      max-width: 38rem;
+      color: var(--mudo);
+      font-size: 1.02rem;
+    }
+
+    header strong { color: var(--tinta); font-weight: 700; }
+
+    .filtros {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      display: flex;
+      gap: 8px;
+      margin: 22px -18px 8px;
+      padding: 12px 18px;
+      overflow-x: auto;
+      background: color-mix(in srgb, var(--fundo) 92%, transparent);
+      backdrop-filter: blur(10px);
+      scrollbar-width: none;
+    }
+
+    .filtros::-webkit-scrollbar { display: none; }
+
+    .filtro {
+      flex: 0 0 auto;
+      border: 1px solid var(--linha);
+      background: var(--card);
+      color: var(--tinta);
+      border-radius: 999px;
+      padding: 10px 16px;
+      font: inherit;
+      font-weight: 560;
+      cursor: pointer;
+    }
+
+    .filtro[aria-pressed="true"] {
+      background: var(--tinta);
+      border-color: var(--tinta);
+      color: #fff;
+    }
+
+    .filtro:focus-visible,
+    .ver:focus-visible,
+    .limpar:focus-visible,
+    .simular input:focus-visible {
+      outline: 2px solid var(--ambar);
+      outline-offset: 3px;
+    }
+
+    .grupo { margin-top: 22px; }
+
+    .grupo h2 {
+      margin: 0 0 12px;
+      font-size: 1.15rem;
+      letter-spacing: -0.03em;
+    }
+
+    .vazio {
+      margin: 0;
+      padding: 18px;
+      border: 1px dashed var(--linha);
+      border-radius: var(--raio);
+      color: var(--mudo);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .cards {
+      display: grid;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--linha);
+      border-radius: var(--raio);
+      box-shadow: var(--sombra);
+      padding: 16px;
+    }
+
+    .card.favorito { box-shadow: inset 3px 0 0 var(--ambar), var(--sombra); }
+
+    .selos {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .selo {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 4px 9px;
+      background: var(--ambar-fundo);
+      color: #6E3E1C;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .selo.estrela {
+      background: #FFF4D8;
+      color: #7A5410;
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: -0.03em;
+      line-height: 1.3;
+    }
+
+    .meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .loja {
+      color: var(--mudo);
+      font-size: 0.92rem;
+    }
+
+    .preco {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      color: var(--ambar);
+      white-space: nowrap;
+    }
+
+    .preco.sem-valor { color: var(--mudo); font-size: 1.15rem; }
+
+    .aviso-preco {
+      margin: 6px 0 0;
+      color: var(--mudo);
+      font-size: 0.82rem;
+    }
+
+    .simular {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      min-height: 44px;
+      color: var(--mudo);
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .simular input {
+      width: 20px;
+      height: 20px;
+      margin: 0;
+      accent-color: var(--ambar);
+    }
+
+    .simular:has(input:disabled) {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    .ver {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 52px;
+      margin-top: 8px;
+      border-radius: 14px;
+      background: var(--ambar);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .ver:active { transform: translateY(1px); }
+
+    .nota {
+      margin: 28px 0 0;
+      color: var(--mudo);
+      font-size: 0.86rem;
+    }
+
+    .combo {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 6;
+      background: #fff;
+      border-top: 1px solid var(--linha);
+      padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+      box-shadow: 0 -10px 30px rgba(44, 34, 30, 0.06);
+    }
+
+    .combo-miolo {
+      width: min(var(--largura), 100%);
+      margin: 0 auto;
+    }
+
+    .combo-topo {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .combo-soma {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+
+    .combo.ok .combo-soma { color: var(--ok); }
+    .combo.estouro .combo-soma { color: var(--estouro); }
+
+    .combo-teto {
+      margin: 0;
+      color: var(--mudo);
+      font-size: 0.88rem;
+    }
+
+    .trilho {
+      height: 8px;
+      margin-top: 8px;
+      border-radius: 999px;
+      background: #EFE7DE;
+      overflow: hidden;
+    }
+
+    .trilho span {
+      display: block;
+      height: 100%;
+      width: 0;
+      border-radius: inherit;
+      background: var(--ok);
+    }
+
+    .combo.estouro .trilho span { background: var(--estouro); }
+    .combo.vazio .trilho span { background: var(--ambar); }
+
+    .combo-status {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .combo-status p {
+      margin: 0;
+      font-size: 0.88rem;
+    }
+
+    .combo.ok .combo-status p { color: var(--ok); }
+    .combo.estouro .combo-status p { color: var(--estouro); }
+    .combo.vazio .combo-status p { color: var(--mudo); }
+
+    .limpar {
+      border: 0;
+      background: transparent;
+      color: var(--mudo);
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 6px 0;
+      cursor: pointer;
+    }
+
+    @media (min-width: 760px) {
+      :root { --largura: 920px; }
+      .pagina { padding-top: 42px; }
+      .cards { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .trilho span { transition: width 0.25s ease; }
+    }
+  </style>
+</head>
+<body>
+  <div class="pagina">
+    <header>
+      <h1>Lista de Presentes do <span>Thiago 🎁</span></h1>
+      <p>O combinado é um teto de <strong>R$ 200</strong>. Pode ser um item principal ou alguns menores juntos. Marque “Simular no combo” para ver a soma.</p>
+    </header>
+    <nav class="filtros" id="filtros" aria-label="Categorias"></nav>
+    <main id="lista"></main>
+    <p class="nota">Preços lidos em 24/11/2026. O valor, o frete e o estoque são os da loja na hora da compra. Itens de bebida são para maiores de 18 anos.</p>
+  </div>
+  <aside class="combo vazio" id="combo" aria-live="polite">
+    <div class="combo-miolo">
+      <div class="combo-topo">
+        <p class="combo-soma" id="combo-soma">R$ 0,00</p>
+        <p class="combo-teto">teto R$ 200,00</p>
+      </div>
+      <div class="trilho" aria-hidden="true"><span id="combo-barra"></span></div>
+      <div class="combo-status">
+        <p id="combo-status">Nada no combo ainda.</p>
+        <button class="limpar" id="limpar" type="button" hidden>Limpar</button>
+      </div>
+    </div>
+  </aside>
+
+  <script>
+    const TETO = 200;
+    const CHAVE = "presentes-thiago-combo";
+
+    // Edite os itens aqui. Para acrescentar, copie um objeto e troque os campos.
+    // categoria: "cafe" | "bar" | "quarto"
+    // preco: número com ponto (109.9) ou null se ainda não souber
+    // estimado: true quando o valor é aproximado e precisa ser conferido no link
+    const produtos = [
+      {
+        id: "moedor-manual",
+        nome: "Moedor de café manual inox, portátil, com moinho de cerâmica",
+        loja: "Amazon",
+        categoria: "cafe",
+        favorito: true,
+        preco: 34.79,
+        estimado: false,
+        url: "https://www.amazon.com.br/dp/B0CTKNRGRV"
+      },
+      {
+        id: "cafeteira-oster",
+        nome: "Cafeteira Oster Inox Compacta 0,7L OCAF300 (127V)",
+        loja: "Amazon",
+        categoria: "cafe",
+        favorito: true,
+        preco: 109.9,
+        estimado: false,
+        url: "https://www.amazon.com.br/dp/B093HBXB54"
+      },
+      {
+        id: "bandeja-lyor",
+        nome: "Bandeja de bambu LYOR Hire marrom natural 28cm",
+        loja: "Amazon",
+        categoria: "bar",
+        favorito: false,
+        preco: 12.34,
+        estimado: false,
+        url: "https://www.amazon.com.br/dp/B08X1B72TP"
+      },
+      {
+        id: "copos-whisky",
+        nome: "Jogo com 6 copos de whisky 340ml, vidro baixo",
+        loja: "Shopee",
+        categoria: "bar",
+        favorito: false,
+        preco: 49,
+        estimado: true,
+        url: "https://shopee.com.br/Jogo-6-Copos-Whisky-340ml-Drinks-Bebidas-Bar-Transparente-Cristal-Vidro-Baixo-Uisque-Resistente-Luxo-i.627784930.55707130430?xptdk=087f1ba0-19b4-43b5-b034-4950e1389bcb"
+      },
+      {
+        id: "kit-caipirinha",
+        nome: "Kit caipirinha com coqueteleira 500ml, 5 peças inox",
+        loja: "Amazon",
+        categoria: "bar",
+        favorito: false,
+        preco: 49.3,
+        estimado: false,
+        url: "https://www.amazon.com.br/dp/B0BSHCYV49"
+      },
+      {
+        id: "kit-garrafa",
+        nome: "Kit whisky: garrafa de vidro 1L com 2 copos 340ml",
+        loja: "Mercado Livre",
+        categoria: "bar",
+        favorito: false,
+        preco: null,
+        estimado: false,
+        url: "https://www.mercadolivre.com.br/kit-whisky-garrafa-de-vidro-1l-com-2-copos-340ml-premium/up/MLBU5807712401"
+      },
+      {
+        id: "rum-capitan",
+        nome: "Rum Capitán Cortez Carta Ouro 1L",
+        loja: "Amazon",
+        categoria: "bar",
+        favorito: false,
+        preco: 18.27,
+        estimado: false,
+        url: "https://www.amazon.com.br/dp/B0FT8RH7P6"
+      },
+      {
+        id: "dreher",
+        nome: "Conhaque Dreher 900ml",
+        loja: "Amazon",
+        categoria: "bar",
+        favorito: false,
+        preco: 20.4,
+        estimado: false,
+        url: "https://www.amazon.com.br/dp/B0BTQTGS67"
+      },
+      {
+        id: "bacardi",
+        nome: "Rum Bacardi Carta Blanca 980ml",
+        loja: "Amazon",
+        categoria: "bar",
+        favorito: false,
+        preco: 35.9,
+        estimado: false,
+        url: "https://www.amazon.com.br/dp/B07XYH874V"
+      },
+      {
+        id: "absolut",
+        nome: "Vodka Absolut Natural 200ml",
+        loja: "Amazon",
+        categoria: "bar",
+        favorito: false,
+        preco: 39.96,
+        estimado: false,
+        url: "https://www.amazon.com.br/dp/B01J1GQBLA"
+      },
+      {
+        id: "walker-blonde",
+        nome: "Whisky Johnnie Walker Blonde 750ml",
+        loja: "Amazon",
+        categoria: "bar",
+        favorito: false,
+        preco: 44.9,
+        estimado: false,
+        url: "https://www.amazon.com.br/dp/B08VBXJY7P"
+      },
+      {
+        id: "ballantines-finest",
+        nome: "Whisky Ballantine's Finest 750ml",
+        loja: "Amazon",
+        categoria: "bar",
+        favorito: false,
+        preco: 49.9,
+        estimado: false,
+        url: "https://www.amazon.com.br/dp/B07YNYMP5B"
+      },
+      {
+        id: "ballantines-sunshine",
+        nome: "Whisky Ballantine's Sunshine abacaxi 700ml",
+        loja: "Amazon",
+        categoria: "bar",
+        favorito: false,
+        preco: 49.9,
+        estimado: false,
+        url: "https://www.amazon.com.br/dp/B0DRPMCBTD"
+      },
+      {
+        id: "walker-red",
+        nome: "Whisky Johnnie Walker Red Label 750ml",
+        loja: "Amazon",
+        categoria: "bar",
+        favorito: false,
+        preco: 54.9,
+        estimado: false,
+        url: "https://www.amazon.com.br/dp/B0086LLUG8"
+      }
+    ];
+
+    const categorias = [
+      { id: "todos", nome: "Todos" },
+      { id: "cafe", nome: "☕ Café" },
+      { id: "bar", nome: "🥃 Bar" },
+      { id: "quarto", nome: "💡 Quarto" }
+    ];
+
+    const titulos = {
+      cafe: "☕ Cantinho do Café",
+      bar: "🥃 Bar & Bebidas",
+      quarto: "💡 Quarto & Extras"
+    };
+
+    const lista = document.getElementById("lista");
+    const filtros = document.getElementById("filtros");
+    const comboEl = document.getElementById("combo");
+    const somaEl = document.getElementById("combo-soma");
+    const statusEl = document.getElementById("combo-status");
+    const barraEl = document.getElementById("combo-barra");
+    const limparEl = document.getElementById("limpar");
+
+    let filtroAtual = "todos";
+    let selecionados = carregar();
+
+    function dinheiro(valor) {
+      return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function carregar() {
+      try {
+        const salvo = JSON.parse(localStorage.getItem(CHAVE) || "[]");
+        const ids = new Set(produtos.map((item) => item.id));
+        return new Set(salvo.filter((id) => ids.has(id)));
+      } catch (erro) {
+        return new Set();
+      }
+    }
+
+    function salvar() {
+      try {
+        localStorage.setItem(CHAVE, JSON.stringify([...selecionados]));
+      } catch (erro) {
+        /* a soma continua valendo nesta visita */
+      }
+    }
+
+    function desenharFiltros() {
+      filtros.replaceChildren();
+      categorias.forEach((categoria) => {
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.className = "filtro";
+        botao.textContent = categoria.nome;
+        botao.setAttribute("aria-pressed", String(categoria.id === filtroAtual));
+        botao.addEventListener("click", () => {
+          filtroAtual = categoria.id;
+          desenharFiltros();
+          desenharLista();
+        });
+        filtros.appendChild(botao);
+      });
+    }
+
+    function criarCard(item) {
+      const artigo = document.createElement("article");
+      artigo.className = "card" + (item.favorito ? " favorito" : "");
+
+      const selos = document.createElement("div");
+      selos.className = "selos";
+      const tag = document.createElement("span");
+      tag.className = "selo";
+      tag.textContent = titulos[item.categoria];
+      selos.appendChild(tag);
+      if (item.favorito) {
+        const estrela = document.createElement("span");
+        estrela.className = "selo estrela";
+        estrela.textContent = "⭐ Favorito";
+        selos.appendChild(estrela);
+      }
+
+      const nome = document.createElement("h3");
+      nome.textContent = item.nome;
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const loja = document.createElement("p");
+      loja.className = "loja";
+      loja.textContent = item.loja;
+      const preco = document.createElement("p");
+      preco.className = "preco" + (item.preco == null ? " sem-valor" : "");
+      preco.textContent = item.preco == null
+        ? "R$ --,--"
+        : (item.estimado ? "~ " : "") + dinheiro(item.preco);
+      meta.append(loja, preco);
+
+      const aviso = document.createElement("p");
+      aviso.className = "aviso-preco";
+      if (item.preco == null) aviso.textContent = "Preço para conferir no link.";
+      else if (item.estimado) aviso.textContent = "Valor estimado, entre R$ 48 e R$ 50. Confira no anúncio.";
+      else aviso.hidden = true;
+
+      const label = document.createElement("label");
+      label.className = "simular";
+      const caixa = document.createElement("input");
+      caixa.type = "checkbox";
+      caixa.checked = selecionados.has(item.id);
+      caixa.disabled = item.preco == null;
+      caixa.addEventListener("change", () => {
+        if (caixa.checked) selecionados.add(item.id);
+        else selecionados.delete(item.id);
+        salvar();
+        atualizarCombo();
+      });
+      const texto = document.createElement("span");
+      texto.textContent = item.preco == null ? "Sem preço para somar" : "Simular no combo";
+      label.append(caixa, texto);
+
+      const link = document.createElement("a");
+      link.className = "ver";
+      link.href = item.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Ver produto ↗";
+
+      artigo.append(selos, nome, meta, aviso, label, link);
+      return artigo;
+    }
+
+    function desenharLista() {
+      lista.replaceChildren();
+      const grupos = filtroAtual === "todos" ? ["cafe", "bar", "quarto"] : [filtroAtual];
+
+      grupos.forEach((categoria) => {
+        const itens = produtos.filter((item) => item.categoria === categoria);
+        if (!itens.length && filtroAtual === "todos") return;
+
+        const secao = document.createElement("section");
+        secao.className = "grupo";
+        const titulo = document.createElement("h2");
+        titulo.textContent = titulos[categoria];
+        secao.appendChild(titulo);
+
+        if (!itens.length) {
+          const vazio = document.createElement("p");
+          vazio.className = "vazio";
+          vazio.textContent = "Nenhum item nesta categoria.";
+          secao.appendChild(vazio);
+        } else {
+          const grade = document.createElement("div");
+          grade.className = "cards";
+          itens.forEach((item) => grade.appendChild(criarCard(item)));
+          secao.appendChild(grade);
+        }
+
+        lista.appendChild(secao);
+      });
+    }
+
+    function atualizarCombo() {
+      const escolhidos = produtos.filter((item) => selecionados.has(item.id) && item.preco != null);
+      const soma = escolhidos.reduce((total, item) => total + item.preco, 0);
+      const passou = soma > TETO;
+      const temEstimado = escolhidos.some((item) => item.estimado);
+      const porcentagem = Math.min(100, (soma / TETO) * 100);
+
+      somaEl.textContent = dinheiro(soma);
+      barraEl.style.width = porcentagem + "%";
+      comboEl.classList.toggle("ok", soma > 0 && !passou);
+      comboEl.classList.toggle("estouro", passou);
+      comboEl.classList.toggle("vazio", soma === 0);
+      limparEl.hidden = selecionados.size === 0;
+
+      if (soma === 0) {
+        statusEl.textContent = "Nada no combo ainda.";
+      } else if (passou) {
+        statusEl.textContent = "Passou " + dinheiro(soma - TETO) + " do teto" + (temEstimado ? ". Inclui valor estimado." : ".");
+      } else if (soma === TETO) {
+        statusEl.textContent = "No teto, certinho." + (temEstimado ? " Inclui valor estimado." : "");
+      } else {
+        statusEl.textContent = "Ainda cabem " + dinheiro(TETO - soma) + (temEstimado ? ". Inclui valor estimado." : ".");
+      }
+    }
+
+    limparEl.addEventListener("click", () => {
+      selecionados.clear();
+      salvar();
+      desenharLista();
+      atualizarCombo();
+    });
+
+    desenharFiltros();
+    desenharLista();
+    atualizarCombo();
+  </script>
+</body>
+</html>
